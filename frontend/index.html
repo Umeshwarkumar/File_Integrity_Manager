@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Integrity Monitor - Advanced Anti-Theft System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="page-container active">
+        <div class="login-container glass-effect">
+            <div class="login-header">
+                <div class="logo-container">
+                    <i class="fas fa-shield-alt logo-icon"></i>
+                </div>
+                <h1 class="gradient-text">File Integrity Monitor</h1>
+                <p class="subtitle">Advanced Anti-Theft & Security System</p>
+            </div>
+            
+            <form id="login-form" class="login-form">
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="username" placeholder="Username" required autocomplete="username">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+                    <i class="fas fa-eye toggle-password"></i>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-login">
+                    <span class="btn-text">Sign In</span>
+                    <span class="btn-loader hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+                
+                <div class="login-footer">
+                    <p class="default-creds">
+                        <i class="fas fa-info-circle"></i>
+                        Default: admin / admin123
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard-page" class="page-container">
+        <!-- Navigation Bar -->
+        <nav class="navbar glass-effect">
+            <div class="nav-brand clickable-brand" onclick="navigateToOverview()" title="Go to Overview">
+                <i class="fas fa-shield-alt"></i>
+                <span>File Integrity Monitor</span>
+            </div>
+            
+            <div class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <i class="fas fa-th-large"></i>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-tab="files">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Files</span>
+                </button>
+                <button class="nav-item admin-only" data-tab="cloud">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Storage</span>
+                    <span class="badge" id="conflict-count" style="display:none;">0</span>
+                </button>
+                <button class="nav-item" data-tab="alerts">
+                    <i class="fas fa-bell"></i>
+                    <span>Alerts</span>
+                    <span class="badge" id="alert-count">0</span>
+                </button>
+                <button class="nav-item admin-only" data-tab="users">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </button>
+                <button class="nav-item admin-only" data-tab="logs">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Audit Logs</span>
+                </button>
+                <button class="nav-item admin-only" data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+            
+            <div class="nav-user">
+                <div class="user-info">
+                    <span class="user-name" id="user-name">User</span>
+                    <span class="user-role" id="user-role">Role</span>
+                </div>
+                <button class="btn-icon" id="logout-btn" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="tab-overview">
+                <!-- Status Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-effect clickable" onclick="navigateToFiles('all')" title="Click to view all files">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="total-files">0</h3>
+                            <p>Total Files</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card glass-effect clickable" onclick="navigateToFiles('modified')" title="Click to view modified files">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="modified-files">0</h3>
+                            <p>Modified Files</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card glass-effect clickable" onclick="navigateToFiles('new')" title="Click to view new files">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="new-files">0</h3>
+                            <p>New Files</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card glass-effect clickable" onclick="navigateToFiles('deleted')" title="Click to view deleted files">
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-trash-alt"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="deleted-files">0</h3>
+                            <p>Deleted Files</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integrity Score -->
+                <div class="integrity-section glass-effect">
+                    <div class="integrity-header">
+                        <h2>System Integrity Score</h2>
+                        <button class="btn btn-sm btn-primary admin-only" id="scan-now-btn">
+                            <i class="fas fa-sync-alt"></i> Scan Now
+                        </button>
+                    </div>
+                    <div class="integrity-display">
+                        <div class="score-circle">
+                            <svg class="score-svg" viewBox="0 0 200 200">
+                                <circle class="score-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="score-fill" cx="100" cy="100" r="90" id="score-circle"></circle>
+                            </svg>
+                            <div class="score-content">
+                                <div class="score-value" id="integrity-score">100</div>
+                                <div class="score-grade" id="integrity-grade">A+</div>
+                            </div>
+                        </div>
+                        <div class="integrity-details">
+                            <h3 id="integrity-message">Excellent Integrity</h3>
+                            <div class="integrity-breakdown">
+                                <div class="breakdown-item">
+                                    <span class="status-dot status-success"></span>
+                                    <span>Unchanged: <strong id="unchanged-count">0</strong></span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="status-dot status-warning"></span>
+                                    <span>Modified: <strong id="modified-count">0</strong></span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="status-dot status-danger"></span>
+                                    <span>Deleted: <strong id="deleted-count">0</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="scan-progress hidden" id="scan-progress">
+                        <div class="progress-info">
+                            <span>Scanning files...</span>
+                            <span id="progress-text">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section glass-effect">
+                    <h2>Recent Activity</h2>
+                    <div class="activity-list" id="recent-activity">
+                        <!-- Activity items will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Tab -->
+            <div class="tab-content" id="tab-files">
+                <div class="files-header glass-effect">
+                    <h2>Monitored Files</h2>
+                    <div class="file-filters">
+                        <button class="filter-btn active" data-status="all">
+                            <i class="fas fa-list"></i> All <span class="filter-count" id="count-all">0</span>
+                        </button>
+                        <button class="filter-btn" data-status="modified">
+                            <i class="fas fa-edit"></i> Modified <span class="filter-count" id="count-modified">0</span>
+                        </button>
+                        <button class="filter-btn" data-status="new">
+                            <i class="fas fa-plus"></i> New <span class="filter-count" id="count-new">0</span>
+                        </button>
+                        <button class="filter-btn" data-status="deleted">
+                            <i class="fas fa-trash"></i> Deleted <span class="filter-count" id="count-deleted">0</span>
+                        </button>
+                        <button class="filter-btn" data-status="unchanged">
+                            <i class="fas fa-check"></i> Unchanged <span class="filter-count" id="count-unchanged">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="files-table glass-effect">
+                    <table id="files-table">
+                        <thead>
+                            <tr>
+                                <th>Filepath</th>
+                                <th>Status</th>
+                                <th>Size</th>
+                                <th>Last Scanned</th>
+                                <th class="admin-only">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-tbody">
+                            <!-- Files will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cloud Storage Tab -->
+            <div class="tab-content admin-only" id="tab-cloud">
+                <div class="cloud-header glass-effect">
+                    <h2><i class="fas fa-cloud"></i> Cloud Storage Management</h2>
+                    <div class="cloud-controls">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="auto-backup-toggle">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Auto-Backup New Files</span>
+                        </label>
+                        <div id="cloud-storage-info" style="margin-left: 2rem; color: rgba(255,255,255,0.7);"></div>
+                    </div>
+                </div>
+
+                <!-- Deletion Conflicts Section -->
+                <div class="conflicts-section glass-effect" style="margin-top: 1.5rem;">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Deletion Conflicts</h3>
+                    <p style="color: rgba(255,255,255,0.7); margin-bottom: 1rem;">
+                        These files were deleted locally but still exist in cloud backup. Choose to restore or delete from cloud.
+                    </p>
+                    <div class="conflicts-list" id="conflicts-list">
+                        <!-- Conflicts will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Cloud Storage Stats -->
+                <div class="cloud-stats glass-effect" style="margin-top: 1.5rem;">
+                    <h3><i class="fas fa-chart-bar"></i> Storage Statistics</h3>
+                    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Backed Up</span>
+                            <span class="stat-value" id="cloud-total-files">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Space Used</span>
+                            <span class="stat-value" id="cloud-space-used">0 MB</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Space Available</span>
+                            <span class="stat-value" id="cloud-space-available">0 GB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div class="tab-content" id="tab-alerts">
+                <div class="alerts-header glass-effect">
+                    <h2>Security Alerts</h2>
+                    <button class="btn btn-sm btn-secondary" id="mark-all-read">
+                        <i class="fas fa-check-double"></i> Mark All Read
+                    </button>
+                </div>
+                
+                <div class="alerts-list" id="alerts-list">
+                    <!-- Alerts will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Users Tab (Admin Only) -->
+            <div class="tab-content" id="tab-users">
+                <div class="users-header glass-effect">
+                    <h2>User Management</h2>
+                    <button class="btn btn-primary" id="add-user-btn">
+                        <i class="fas fa-user-plus"></i> Add User
+                    </button>
+                </div>
+                
+                <div class="users-grid" id="users-grid">
+                    <!-- User cards will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Audit Logs Tab (Admin Only) -->
+            <div class="tab-content" id="tab-logs">
+                <div class="logs-header glass-effect">
+                    <h2>Audit Logs</h2>
+                    <button class="btn btn-sm btn-secondary" id="export-logs-btn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                
+                <div class="logs-table glass-effect">
+                    <table id="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-tbody">
+                            <!-- Logs will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Tab (Admin Only) -->
+            <div class="tab-content" id="tab-settings">
+                <div class="settings-container">
+                    <!-- Monitoring Configuration -->
+                    <div class="settings-card glass-effect">
+                        <h2><i class="fas fa-radar"></i> Monitoring Configuration</h2>
+                        <form id="monitoring-form">
+                            <div class="form-group">
+                                <label>Target Directory</label>
+                                <input type="text" id="target-directory" placeholder="C:\path\to\monitor" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Scan Interval (seconds)</label>
+                                <input type="number" id="scan-interval" value="300" min="60" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Ignore Patterns (one per line)</label>
+                                <textarea id="ignore-patterns" rows="4" placeholder="*.tmp&#10;*.log&#10;.git/*"></textarea>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="start-monitoring-btn">
+                                    <i class="fas fa-play"></i> Start Monitoring
+                                </button>
+                                <button type="button" class="btn btn-danger" id="stop-monitoring-btn">
+                                    <i class="fas fa-stop"></i> Stop Monitoring
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Google Drive Backup -->
+                    <div class="settings-card glass-effect">
+                        <h2><i class="fab fa-google-drive"></i> Google Drive Backup</h2>
+                        <div id="gdrive-status">
+                            <p class="status-text">Status: <span id="gdrive-auth-status">Not Authorized</span></p>
+                            <div style="margin: 1rem 0; padding: 1rem; background: rgba(59, 130, 246, 0.1); border-left: 3px solid #3b82f6; border-radius: 5px;">
+                                <p style="margin: 0; font-size: 0.9rem; color: rgba(255,255,255,0.8);">
+                                    <i class="fas fa-info-circle"></i> <strong>First time setup:</strong> You need credentials.json from Google Cloud Console.
+                                    <br><a href="https://console.cloud.google.com/" target="_blank" style="color: #60a5fa; text-decoration: underline;">Open Google Cloud Console</a> or see <strong>GOOGLE_DRIVE_SETUP.md</strong> for detailed instructions.
+                                </p>
+                            </div>
+                            <div id="gdrive-storage-info" class="hidden">
+                                <p>Storage Used: <span id="storage-used">0 GB</span> / <span id="storage-total">0 GB</span></p>
+                                <div class="storage-bar">
+                                    <div class="storage-fill" id="storage-fill"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="authorize-gdrive-btn">
+                                <i class="fab fa-google"></i> Authorize Google Drive
+                            </button>
+                            <button class="btn btn-secondary" id="reset-gdrive-btn" style="margin-left: 0.5rem; display: none;">
+                                <i class="fas fa-redo"></i> Reset Authorization
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Local Backup Download -->
+                    <div class="settings-card glass-effect">
+                        <h2><i class="fas fa-download"></i> Download Local Backup</h2>
+                        <p style="color: rgba(255,255,255,0.7); margin-bottom: 1rem;">
+                            Download a complete backup of your monitored directory including all files and subdirectories.
+                        </p>
+                        <div class="backup-options" style="margin-bottom: 1rem;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="include-unchanged" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Include unchanged files</span>
+                            </label>
+                        </div>
+                        <button class="btn btn-success" id="download-backup-btn">
+                            <i class="fas fa-file-archive"></i> Download Backup (ZIP)
+                        </button>
+                        <div id="backup-progress" style="display: none; margin-top: 1rem;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="backup-progress-fill"></div>
+                            </div>
+                            <p style="text-align: center; margin-top: 0.5rem; color: rgba(255,255,255,0.7);">
+                                Creating backup... <span id="backup-progress-text">0%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add User Modal -->
+    <div class="modal" id="add-user-modal">
+        <div class="modal-content glass-effect">
+            <div class="modal-header">
+                <h2>Add New User</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="add-user-form">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role">
+                        <option value="standard">Standard User</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loader-container">
+            <div class="loader"></div>
+            <p class="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

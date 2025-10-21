@@ -1,0 +1,7 @@
+"""
+File Integrity Monitor - Backend Package
+Enterprise-grade file monitoring system
+"""
+
+__version__ = '1.0.0'
+__author__ = 'File Integrity Monitor Team'
